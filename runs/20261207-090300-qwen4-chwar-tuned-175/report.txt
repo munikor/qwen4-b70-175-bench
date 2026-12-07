@@ -1,0 +1,86 @@
+xenithium-bench run 20261207-090300-qwen4-chwar-tuned-175
+  endpoint http://127.0.0.1:8000/v1, model qwen4-35b-a3b-w4a16-g128, context 262,144 tokens, KV pool 2,097,152 tokens
+  runs on 2x Intel Arc Pro B70 Graphics, 32 GB; TP 2
+  method v1, suite standard, seed 1, sampling T 0.70 / top-p 0.95 / top-k 20, thinking default, replies natural, corpus engine v4 13373ca1b8581df7, 292 s
+  headline: decode 441 tok/s (the benchmark mix of the categories); agentic mix 414 tok/s
+
+== Single-stream decode by category (sampled)   [decode: 102 s, 112 requests]
+  category       decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)  power W  efficiency tok/J
+  chat           311           25.9 / 28.7             2.37        7.31 / 8.50                   -        -
+  code           415           26.1 / 32.9             3.56        8.62 / 8.74                   -        -
+  reasoning      414           25.2 / 27.6             3.46        8.54 / 8.66                   -        -
+  math           646           24.9 / 27.0             5.56        8.67 / 8.72                   -        -
+  prose          300           23.9 / 27.7             2.37        7.85 / 8.62                   -        -
+  json           574           28.5 / 31.3             4.93        8.68 / 8.95                   -        -
+  edit           539           31.6 / 36.5             4.65        8.71 / 8.96                   -        -
+  summary        487           31.2 / 35.2             4.11        8.69 / 8.88                   -        -
+  benchmark mix  441           -                       -           -                             377      1.07
+  agentic mix    414           -                       -           -                             -        -
+  note: the benchmark mix is the weighted mean of the categories' median rates
+  note: the agentic mix is the rate its mix of tokens comes out at (a weighted harmonic mean)
+  note: server: 3.37 tokens per speculative step over 12121 steps
+  note: server: its prefix cache served 0 of 13177 prompt tokens
+  power: 377 W mean (card 0 186, card 1 190), 38.3 kJ; GPU clock mean 2,800 MHz, lowest 2,800
+
+== Concurrent streams (closed loop, sampled)   [concurrency: 101 s, 192 requests]
+  streams  decode tok/s  TTFT ms (median / max)  tok/update  update gap ms (median / max)  total tok/s  power W  efficiency tok/J
+  1        375           25.3 / 33.3             3.04        8.48 / 8.71                   381          384      0.99
+  2        351           53.4 / 79.2             3.75        11.1 / 11.8                   582          410      1.42
+  4        240           60.3 / 225              2.96        11.6 / 11.9                   847          435      1.95
+  8        146           86.9 / 545              2.58        16.3 / 17.2                   1,012        439      2.30
+  16       155           2,645 / 4,353           2.82        16.6 / 17.4                   1,105        445      2.48
+  note: server: 2.76 tokens per speculative step over 25674 steps
+  note: server: its prefix cache served 0 of 22213 prompt tokens
+  power: 415 W mean (card 0 205, card 1 209), 42.0 kJ; GPU clock mean 2,800 MHz, lowest 2,783
+
+== Prompt processing by depth (prefix cache defeated)   [prefill: 51 s, 10 requests]
+  kind  depth    prompt tokens  TTFT ms  prefill tok/s  power W  efficiency tok/J
+  code  2,000    2,037          203      10,051         457      18.3
+  code  8,000    7,730          841      9,188          451      19.4
+  code  32,000   29,967         3,219    9,310          460      20.0
+  code  64,000   60,902         6,687    9,107          460      19.7
+  code  128,000  123,713        14,093   8,778          459      19.0
+  note: server: 3.80 tokens per speculative step over 40 steps
+  note: server: its prefix cache served 0 of 456741 prompt tokens
+  power: 459 W mean (card 0 230, card 1 230), 23.6 kJ; GPU clock mean 2,578 MHz, lowest 2,533
+
+== Decode at depth (the document sent once, then prefix-cache hits)   [deep-decode: 23 s, 6 requests]
+  depth    prompt tokens  cold TTFT ms  decode tok/s  tok/update  update gap ms  hit TTFT ms  cached tokens
+  32,000   31,372         3,378         307           2.48        7.61           31.7         31,296
+  109,000  105,036        11,834        310           2.76        8.79           36.2         104,960
+  note: server: 2.61 tokens per speculative step over 916 steps
+  note: server: its prefix cache served 272512 of 409224 prompt tokens
+  power: 430 W mean (card 0 214, card 1 216), 9.98 kJ; GPU clock mean 2,654 MHz, lowest 2,533
+
+== Agent session (the conversation re-sent every turn)   [turns: 6 s, 6 requests]
+  turn  prompt tokens  TTFT ms (median / max)  prefill tok/s  cached tokens
+  1     16,044         1,705                   9,412          0
+  2     17,158         184                     6,636          15,936
+  3     18,217         166                     6,784          17,088
+  4     19,019         127                     7,123          18,112
+  5     20,222         164                     7,779          18,944
+  6     21,283         179                     6,639          20,096
+  2+    -              166 / 184               -              -
+  note: server: 2.99 tokens per speculative step over 399 steps
+  note: server: its prefix cache served 90176 of 111943 prompt tokens
+  power: 415 W mean (card 0 206, card 1 209), 2.50 kJ; GPU clock mean 2,739 MHz, lowest 2,583
+
+== JSON-schema constrained output   [structured: 2 s, 3 requests]
+  schema     decode tok/s  TTFT ms  tok/update  update gap ms  valid JSON
+  catalogue  283           20.2     2.38        8.36           3/3
+  note: server: 2.31 tokens per speculative step over 258 steps
+  note: server: its prefix cache served 0 of 120 prompt tokens
+  power: 370 W mean (card 0 183, card 1 187), 0.86 kJ; GPU clock mean 2,800 MHz, lowest 2,800
+
+== Answer quality (greedy, one checkable answer per question)   [quality: 6 s, 34 requests]
+  category    correct  score %
+  arithmetic  6/6      -
+  reasoning   6/6      -
+  code        6/6      -
+  extraction  6/6      -
+  format      6/6      -
+  context     4/4      -
+  all         -        100
+  note: server: 5.05 tokens per speculative step over 378 steps
+  note: server: its prefix cache served 24000 of 42662 prompt tokens
+  power: 418 W mean (card 0 208, card 1 210), 2.38 kJ; GPU clock mean 2,749 MHz, lowest 2,567
